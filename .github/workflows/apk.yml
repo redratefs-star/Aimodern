@@ -1,5 +1,7 @@
 name: APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -9,12 +11,25 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Kunci tetap
+        run: |
+          if [ ! -f kunci.keystore ]; then
+            keytool -genkeypair -keystore kunci.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=AI Modern"
+            git config user.name bot
+            git config user.email bot@users.noreply.github.com
+            git add kunci.keystore
+            git commit -m "simpan kunci"
+            git push
+          fi
+          mkdir -p ~/.android
+          cp kunci.keystore ~/.android/debug.keystore
       - run: |
           unzip aimodern-v2.zip
           npm install -g cordova
           cordova create app com.example.aimodern "AI Modern"
           cp -r aimodern/www/. app/www/
           cd app
+          sed -i "s/<widget /<widget android-versionCode=\"$((10000 + GITHUB_RUN_NUMBER))\" /" config.xml
           cordova platform add android
           cordova build android
       - uses: actions/upload-artifact@v4
