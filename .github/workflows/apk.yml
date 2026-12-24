@@ -23,8 +23,9 @@ jobs:
           fi
           mkdir -p ~/.android
           cp kunci.keystore ~/.android/debug.keystore
-      - run: |
-          unzip aimodern-v2.zip
+      - name: Build APK
+        run: |
+          unzip -o "$(ls aimodern-v*.zip | sort -V | tail -1)"
           npm install -g cordova
           cordova create app com.example.aimodern "AI Modern"
           cp -r aimodern/www/. app/www/
