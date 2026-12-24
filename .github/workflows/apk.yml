@@ -32,6 +32,7 @@ jobs:
           cd app
           sed -i "s/<widget /<widget android-versionCode=\"$((10000 + GITHUB_RUN_NUMBER))\" /" config.xml
           cordova platform add android
+          cordova plugin add cordova-plugin-x-socialsharing
           cordova build android
       - uses: actions/upload-artifact@v4
         with:
